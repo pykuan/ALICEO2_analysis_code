@@ -477,7 +477,7 @@ void plotFlow2pGap(int harmonic, TGraphErrors* twoParticleGap0, TGraphErrors* tw
   // delete multigraph;
 }
 
-void plot2pCumulant(TGraphErrors* v2FourPCuGraphMC, TGraphErrors* v3FourPCuGraphMC, TGraphErrors* v4FourPCuGraphMC) {
+void plot2pCumulant_old(TGraphErrors* v2FourPCuGraphMC, TGraphErrors* v3FourPCuGraphMC, TGraphErrors* v4FourPCuGraphMC) {
   auto* canvas = new TCanvas("canvas", "", 1500, 900);
   canvas->SetGrid();
   // canvas->SetLogy(1);
@@ -573,7 +573,97 @@ void plot2pCumulant(TGraphErrors* v2FourPCuGraphMC, TGraphErrors* v3FourPCuGraph
   // delete multigraph;
 }
 
-void plot4pCumulant(TGraphErrors* v2FourPCuGraphMC, TGraphErrors* v3FourPCuGraphMC, TGraphErrors* v4FourPCuGraphMC) {
+void plot2pCumulant(TGraphErrors* v2FourPCuGraphMC, TGraphErrors* v3FourPCuGraphMC, TGraphErrors* v4FourPCuGraphMC) {
+  TCanvas* canvas = nullptr;
+
+  v2FourPCuGraphMC->SetMarkerStyle(20);
+  v2FourPCuGraphMC->SetMarkerColor(kGreen + 2);
+  v3FourPCuGraphMC->SetMarkerStyle(20);
+  v3FourPCuGraphMC->SetMarkerColor(kGreen + 2);
+  v4FourPCuGraphMC->SetMarkerStyle(20);
+  v4FourPCuGraphMC->SetMarkerColor(kGreen + 2);
+
+  auto* multigraph = new TMultiGraph();
+  multigraph->SetTitle(" ");
+
+  multigraph->Add(v2FourPCuGraphMC);
+  multigraph->Add(v3FourPCuGraphMC);
+  multigraph->Add(v4FourPCuGraphMC);
+
+  int multigraphSize = multigraph->GetListOfGraphs()->GetSize();
+  TIter next(multigraph->GetListOfGraphs());
+  int harmonic = 2;
+  while (auto* object = next()) {
+
+    canvas = new TCanvas("canvas", "", 1500, 900);
+    canvas->SetGrid();
+    auto* graph = dynamic_cast<TGraphErrors*>(object);
+    if (!graph) {
+      continue;
+    }
+
+    graph->SetLineColor(kBlack);
+
+    const double ycMax = getYMax(multigraph);
+    const double ycMin = getYMin(multigraph);
+    const double yvMax = std::pow(ycMax, 0.5);
+    const double yvMin = 0.;
+    const double dy = std::abs(ycMax - ycMin);
+    TLegend* legend = new TLegend(0.15, 0.75, 0.3, 0.85);
+    graph->SetMinimum(ycMin - 0.1 * dy);
+    graph->SetMaximum(ycMax + 0.1 * dy);
+
+    graph->Draw("ap");
+    graph->GetXaxis()->SetLimits(0., 70.);
+    graph->GetXaxis()->SetTitle("Centrality (\%)");
+    graph->GetYaxis()->SetTitle(Form("c_{%d}{2}", harmonic));
+    graph->SetTitle("");
+
+    canvas->Update();
+    TF1* VtoC = new TF1("VtoC", "pow(x,2)", yvMin, yvMax);
+    TGaxis* vAxis = new TGaxis(70., 0., 70., ycMax, "VtoC", 510, "-L");
+    TLatex label;
+    label.SetTextFont(graph->GetYaxis()->GetLabelFont());
+    label.SetTextSize(graph->GetYaxis()->GetLabelSize());
+    label.SetTextAlign(12);
+    for (double v : {0.002, 0.006, 0.01, 0.012, 0.014}) {
+      double c = std::pow(v, 2);
+      label.DrawLatex(70. + 2, c, Form("%.3f", v));
+    }
+    TLatex title;
+    title.SetTextFont(graph->GetYaxis()->GetTitleFont());
+    title.SetTextSize(graph->GetYaxis()->GetTitleSize());
+    title.SetTextAlign(12);
+    title.SetTextAngle(90);
+    title.DrawLatex(70. + 3, 2.5e-4, Form("v_{%d}{2}", harmonic));
+
+    vAxis->SetLabelFont(graph->GetYaxis()->GetLabelFont());
+    vAxis->SetTitleFont(graph->GetYaxis()->GetTitleFont());
+    vAxis->SetLabelSize(0);
+    // vAxis->SetTitleSize(0);
+    // vAxis->SetTitle(Form("v_{%d}{2}", harmonic));
+    vAxis->Draw();
+
+
+    legend->AddEntry((TObject*)0, "PYTHIA 8", "");
+    legend->AddEntry((TObject*)0, "5.36 TeV", "");
+    legend->AddEntry(graph, Form("c_{%d}{2}", harmonic));
+
+    legend->SetBorderSize(0);
+    legend->Draw();
+    canvas->Print(Form("result/plots/chap4_result_c%d2.pdf", harmonic));
+    canvas->Print(Form("result/plots/chap4_result_c%d2.png", harmonic));
+    delete canvas;
+    canvas = nullptr;
+
+    harmonic++;
+
+  }
+
+
+}
+
+void plot4pCumulant_old(TGraphErrors* v2FourPCuGraphMC, TGraphErrors* v3FourPCuGraphMC, TGraphErrors* v4FourPCuGraphMC) {
   auto* canvas = new TCanvas("canvas", "", 1500, 900);
   canvas->SetGrid();
   // canvas->SetLogy(1);
@@ -688,6 +778,135 @@ void plot4pCumulant(TGraphErrors* v2FourPCuGraphMC, TGraphErrors* v3FourPCuGraph
   delete canvas;
   // delete multigraph;
 }
+
+void plot4pCumulant(TGraphErrors* v2FourPCuGraphMC, TGraphErrors* v3FourPCuGraphMC, TGraphErrors* v4FourPCuGraphMC, TGraphErrors* v4FourPCuGraphReal) {
+  TCanvas* canvas = nullptr;
+
+  // v2FourPCuGraphReal->SetMarkerStyle(24);
+  // v2FourPCuGraphReal->SetMarkerColor(kRed);
+  // v3FourPCuGraphReal->SetMarkerStyle(24);
+  // v3FourPCuGraphReal->SetMarkerColor(kBlue);
+  v4FourPCuGraphReal->SetMarkerStyle(73);
+  v4FourPCuGraphReal->SetMarkerColor(kRed);
+  v4FourPCuGraphReal->SetMarkerSize(2);
+
+  v2FourPCuGraphMC->SetMarkerStyle(22);
+  v2FourPCuGraphMC->SetMarkerColor(kGreen + 2);
+  v2FourPCuGraphMC->SetMarkerSize(2);
+  v3FourPCuGraphMC->SetMarkerStyle(73);
+  v3FourPCuGraphMC->SetMarkerColor(kGreen + 2);
+  v3FourPCuGraphMC->SetMarkerSize(2);
+  v4FourPCuGraphMC->SetMarkerStyle(73);
+  v4FourPCuGraphMC->SetMarkerColor(kGreen + 2);
+  v4FourPCuGraphMC->SetMarkerSize(2);
+
+  auto* multigraph = new TMultiGraph();
+  multigraph->SetTitle(" ");
+  // multigraph->Add(v2FourPCuGraphReal);
+  // multigraph->Add(v3FourPCuGraphReal);
+  // 
+  multigraph->Add(v2FourPCuGraphMC);
+  multigraph->Add(v3FourPCuGraphMC);
+  multigraph->Add(v4FourPCuGraphMC);
+  multigraph->Add(v4FourPCuGraphReal);
+
+  int multigraphSize = multigraph->GetListOfGraphs()->GetSize();
+  TIter next(multigraph->GetListOfGraphs());
+  int harmonic = 2;
+  while (auto* object = next()) {
+    if (harmonic == 5) break;
+
+    auto* graph = dynamic_cast<TGraphErrors*>(object);
+    if (!graph) {
+      continue;
+    }
+
+    graph->SetLineColor(kBlack);
+
+    canvas = new TCanvas("canvas", "", 1500, 900);
+    canvas->SetGrid();
+
+    TLegend* legend = nullptr;
+    const double ycMax = getYMax(multigraph);
+    const double ycMin = getYMin(multigraph);
+    const double yvMax = std::pow(-ycMin, 0.25);
+    const double yvMin = 0.;
+    const double dy = std::abs(ycMax - ycMin);
+
+    graph->SetMinimum(ycMin - 0.1 * dy);
+    graph->SetMaximum(ycMax + 0.1 * dy);
+
+    graph->Draw("ap");
+    if (harmonic == 4) {
+      v4FourPCuGraphReal->Draw("p same");
+      ShiftAlongXaxis(v4FourPCuGraphReal, 1);
+      v4FourPCuGraphReal->SetTitle("");
+    }
+    graph->GetXaxis()->SetLimits(0., 70.);
+    graph->SetTitle("");
+    graph->GetXaxis()->SetTitle("Centrality (\%)");
+    graph->GetYaxis()->SetTitle(Form("c_{%d}{4}", harmonic));
+
+    canvas->Update();
+    TF1* VtoC = new TF1("VtoC", "-pow(x,4)", yvMin, yvMax);
+    TGaxis* vAxis = new TGaxis(70., ycMin, 70., 0., "VtoC", 510, "-L");
+    TLatex label;
+    label.SetTextFont(graph->GetYaxis()->GetLabelFont());
+    label.SetTextSize(graph->GetYaxis()->GetLabelSize());
+    label.SetTextAlign(12);
+    for (double v : {0.015, 0.02, 0.025}) {
+      double c = -std::pow(v, 4);
+      label.DrawLatex(70. + 2, c, Form("%.3f", v));
+    }
+    TLatex title;
+    title.SetTextFont(graph->GetYaxis()->GetTitleFont());
+    title.SetTextSize(graph->GetYaxis()->GetTitleSize());
+    title.SetTextAlign(12);
+    title.SetTextAngle(90);
+    title.DrawLatex(70. + 3, 1e-7, Form("v_{%d}{4}", harmonic));
+
+    vAxis->SetLabelFont(graph->GetYaxis()->GetLabelFont());
+    vAxis->SetTitleFont(graph->GetYaxis()->GetTitleFont());
+    vAxis->SetLabelOffset(0);
+    vAxis->SetTitleOffset(-0.5);
+    vAxis->SetLabelSize(0);
+    // vAxis->SetTitleSize(0);
+    // vAxis->SetTitle(Form("v_{%d}{4}", harmonic));
+    vAxis->Draw();
+
+    if (harmonic != 4) {
+      legend = new TLegend(0.15, 0.17, 0.3, 0.27);
+      legend->AddEntry((TObject*)0, "PYTHIA 8", "");
+      legend->AddEntry((TObject*)0, "5.36 TeV", "");
+      legend->AddEntry(graph, Form("c_{%d}{4}", harmonic));
+
+    } else {
+      legend = new TLegend(0.15, 0.17, 0.45, 0.27);
+      legend->SetNColumns(2);
+
+      legend->AddEntry((TObject*)0, "ALICE Pb-Pb", "");
+      legend->AddEntry((TObject*)0, "PYTHIA 8", "");
+
+      legend->AddEntry((TObject*)0, "5.36 TeV", "");
+      legend->AddEntry((TObject*)0, "5.36 TeV", "");
+
+      legend->AddEntry(v4FourPCuGraphReal, Form("c_{%d}{4}", harmonic));
+      legend->AddEntry(graph, Form("c_{%d}{4}", harmonic));
+
+    }
+
+    legend->SetBorderSize(0);
+    legend->Draw();
+    canvas->Print(Form("result/plots/chap4_result_c%d4.pdf", harmonic));
+    canvas->Print(Form("result/plots/chap4_result_c%d4.png", harmonic));
+    delete canvas;
+    canvas = nullptr;
+
+    harmonic++;
+  }
+
+}
+
 
 void plotNSC(int index, TGraphErrors* resultGraphReal, TGraphErrors* resultGraphMC, TGraphErrors* comparisonGraph, const bool bShowCompare, const bool bShowMC, const bool bNormalized)
 {
@@ -847,6 +1066,7 @@ void plotTrending(std::vector<TGraphErrors*> TrendingGraphs)
 
     canvas = new TCanvas("c", "", 1500, 900);
     canvas->SetBottomMargin(0.20);
+    canvas->SetLeftMargin(0.15); 
     canvas->SetGrid();
 
     if (i != 3) {
@@ -887,9 +1107,6 @@ void plotTrending(std::vector<TGraphErrors*> TrendingGraphs)
     else { // 2p corr
 
       const int nGraphs = nObservables - 3; // 6
-      canvas = new TCanvas("c", "", 1500, 900);
-      canvas->SetBottomMargin(0.20);
-      canvas->SetGrid();
 
       auto* multigraph = new TMultiGraph();
       multigraph->SetTitle(" ");
@@ -1256,7 +1473,7 @@ int Plotting(bool isNormalized = true, bool isCumulant = false)
 
   } else {
     plot2pCumulant(dynamic_cast<TGraphErrors*>(resultData_vnscVScent_MC[11]->Clone()), dynamic_cast<TGraphErrors*>(resultData_vnscVScent_MC[14]->Clone()), dynamic_cast<TGraphErrors*>(resultData_vnscVScent_MC[17]->Clone()));
-    plot4pCumulant(resultData_vnscVScent_MC[1], resultData_vnscVScent_MC[3], resultData_vnscVScent_MC[5]);
+    plot4pCumulant(resultData_vnscVScent_MC[1], resultData_vnscVScent_MC[3], resultData_vnscVScent_MC[5], resultData_vnscVScent_real[5]);
   }
 
   return 0;

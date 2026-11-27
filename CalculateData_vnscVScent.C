@@ -264,9 +264,9 @@ void FillArray(){
 
                 // vn{4}
 
-                std::complex<double> v2FourPCu = 2. * std::pow(v2TwoPCorr, 4.) - v2v2FourPCorr; // -c2{4}
-                std::complex<double> v3FourPCu = 2. * std::pow(v3TwoPCorr, 4.) - v3v3FourPCorr; // -c3{4}
-                std::complex<double> v4FourPCu = 2. * std::pow(v4TwoPCorr, 4.) - v4v4FourPCorr; // -c4{4}
+                std::complex<double> v2FourPCu = 2. * v2TwoPCu * v2TwoPCu - v2v2FourPCorr; // -c2{4}
+                std::complex<double> v3FourPCu = 2. * v3TwoPCu * v3TwoPCu - v3v3FourPCorr; // -c3{4}
+                std::complex<double> v4FourPCu = 2. * v4TwoPCu * v4TwoPCu - v4v4FourPCorr; // -c4{4}
 
                 std::complex<double> v2FourPCorr; // v2{4}
                 std::complex<double> v3FourPCorr; // v3{4}
