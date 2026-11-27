@@ -312,8 +312,8 @@ void FillArray(){
                 double NSC234;
 
                 if (bSCnormalized) {
-                    NSC23 = (v2v3FourPCorr - v2TwoPCu.real() * v3TwoPCu.real()) / v2TwoPCuGap3.real() * v3TwoPCuGap3.real(); // NSC(2,3)
-                    NSC24 = (v2v4FourPCorr - v2TwoPCu.real() * v4TwoPCu.real()) / v2TwoPCuGap3.real() * v4TwoPCuGap3.real(); // NSC(2,4)
+                    NSC23 = (v2v3FourPCorr - v2TwoPCu.real() * v3TwoPCu.real()) / (v2TwoPCuGap3.real() * v3TwoPCuGap3.real()); // NSC(2,3)
+                    NSC24 = (v2v4FourPCorr - v2TwoPCu.real() * v4TwoPCu.real()) / (v2TwoPCuGap3.real() * v4TwoPCuGap3.real()); // NSC(2,4)
                     NSC234 = (vnSixPCorr - v2v3FourPCorr * v4TwoPCu.real() - v2v4FourPCorr * v3TwoPCu.real() - v3v4FourPCorr * v2TwoPCu.real() + 2 * v2TwoPCu.real() * v3TwoPCu.real() * v4TwoPCu.real()) / (v2TwoPCuGap3.real() * v3TwoPCuGap3.real() * v4TwoPCuGap3.real()); // NSC(2,3,4)
                 }
                 else {
