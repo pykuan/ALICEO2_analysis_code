@@ -574,10 +574,10 @@ void CalculateData(const char* realMC_, const char* generateBarlowTestType) {
             runNumber = {544886, 544868, 544122, 544116};
         }
         else if (strcmp(generateBarlowTestType, "phipt") == 0) {
-            runNumber = {544116, 544122};
+            runNumber = {544886, 544868, 544122, 544116};
         }
         else if (strcmp(generateBarlowTestType, "pt") == 0) {
-            runNumber = {544886, 544868};
+            runNumber = {};
         }
     }
     nRunNumber = runNumber.size();
@@ -609,9 +609,9 @@ int CalculateData_vnscVScent(bool isNormalized = true, bool isCumulant = false) 
         CalculateData("realdata", "all");
         CalculateData("realdata", "phipt");
         CalculateData("realdata", "phi");
-        CalculateData("MCdata", "all");
-        CalculateData("MCdata", "phipt");
-        CalculateData("MCdata", "pt");
+        // CalculateData("MCdata", "all");
+        // CalculateData("MCdata", "phipt");
+        // CalculateData("MCdata", "pt");
 
         // generate Barlow test result
         for (const auto& barlowTest : readBarlowTestTypeReal) {
@@ -621,12 +621,12 @@ int CalculateData_vnscVScent(bool isNormalized = true, bool isCumulant = false) 
             // trial, default, sys err data path
             BarlowTest(Form("result/barlow/result_vnscVScent_%s_realdata.csv", strTrial.c_str()), Form("result/barlow/result_vnscVScent_%s_realdata.csv", strDefault.c_str()), Form("result/barlow/barlow_vnscVScent_%s_realdata.csv", barlowTest.c_str()));
         }
-        for (const auto& barlowTest : readBarlowTestTypeMC) {
-            std::size_t pos = barlowTest.find("VS");
-            std::string strTrial = barlowTest.substr(0, pos);
-            std::string strDefault = barlowTest.substr(pos + 2);
-            BarlowTest(Form("result/barlow/result_vnscVScent_%s_MCdata.csv", strTrial.c_str()), Form("result/barlow/result_vnscVScent_%s_MCdata.csv", strDefault.c_str()), Form("result/barlow/barlow_vnscVScent_%s_MCdata.csv", barlowTest.c_str()));
-        }
+        // for (const auto& barlowTest : readBarlowTestTypeMC) {
+        //     std::size_t pos = barlowTest.find("VS");
+        //     std::string strTrial = barlowTest.substr(0, pos);
+        //     std::string strDefault = barlowTest.substr(pos + 2);
+        //     BarlowTest(Form("result/barlow/result_vnscVScent_%s_MCdata.csv", strTrial.c_str()), Form("result/barlow/result_vnscVScent_%s_MCdata.csv", strDefault.c_str()), Form("result/barlow/barlow_vnscVScent_%s_MCdata.csv", barlowTest.c_str()));
+        // }
     }
 
     // apply systematic error and print total result
