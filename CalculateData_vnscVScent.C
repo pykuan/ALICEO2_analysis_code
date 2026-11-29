@@ -65,7 +65,7 @@ bool bCumulant = false;
 const bool bLocal = false;
 
 const int idReal = 0;
-const int idMC = 0;
+const int idMC = 63732;//70322
 const char* dataDir = "/scratch3/go52dab/O2tutorial/test20260922_analysis/";
 
 std::vector<TGraphErrors*> cumulantDataReal;
@@ -571,7 +571,7 @@ void CalculateData(const char* realMC_, const char* generateBarlowTestType) {
         realMC = "MCdata";
         readBarlowTestType = readBarlowTestTypeMC;
         if (strcmp(generateBarlowTestType, "all") == 0) {
-            runNumber = {544886, 544868, 544122, 544116};
+            runNumber = {544886, 544868, 544122, 544116}; // 544886, 544868, 544122, 544116
         }
         else if (strcmp(generateBarlowTestType, "phipt") == 0) {
             runNumber = {544886, 544868, 544122, 544116};

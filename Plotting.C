@@ -1472,7 +1472,7 @@ int Plotting(bool isNormalized = true, bool isCumulant = false)
     }
 
   } else {
-    plot2pCumulant(dynamic_cast<TGraphErrors*>(resultData_vnscVScent_MC[11]->Clone()), dynamic_cast<TGraphErrors*>(resultData_vnscVScent_MC[14]->Clone()), dynamic_cast<TGraphErrors*>(resultData_vnscVScent_MC[17]->Clone()));
+    plot2pCumulant(dynamic_cast<TGraphErrors*>(resultData_vnscVScent_MC[10]->Clone()), dynamic_cast<TGraphErrors*>(resultData_vnscVScent_MC[13]->Clone()), dynamic_cast<TGraphErrors*>(resultData_vnscVScent_MC[16]->Clone())); //11, 14, 17
     plot4pCumulant(resultData_vnscVScent_MC[1], resultData_vnscVScent_MC[3], resultData_vnscVScent_MC[5], resultData_vnscVScent_real[5]);
   }
 

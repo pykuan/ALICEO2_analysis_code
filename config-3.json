@@ -10,25 +10,25 @@
         "step-value-enumeration": "1",
 
         "__ realdata __": "this is a comment",
-        "aod-file-private": "/scratch3/go52dab/O2tutorial/analysis_code/realdata/AO2D.root",
+        "__aod-file-private": "/scratch3/go52dab/O2tutorial/analysis_code/realdata/AO2D.root",
 
         "__ MCdata __": "this is a comment",
-        "__aod-file-private": "/scratch3/go52dab/O2tutorial/analysis_code/MCdata/AO2D.root"
+        "aod-file-private": "/scratch3/go52dab/O2tutorial/analysis_code/MCdata/AO2D.root"
     },
     "eventselection-run3": {
         "evselOpts": {
-            "isMC": "0"
+            "isMC": "1"
         },
         "ccdburl": "http:\/\/alice-ccdb.cern.ch"
     },
     "propagation-service": {
-        "processRealData": "1",
-        "processMonteCarlo": "0",
+        "processRealData": "0",
+        "processMonteCarlo": "1",
         "processRealDataWithPID": "0",
         "processMonteCarloWithPID": "0"
     },
     "mult-cent-table": {
-        "processMonteCarlo": "0",
+        "processMonteCarlo": "1",
         "processMonteCarlo2Mults": "0"
     },
     "tracks-extra-v002-converter": {
@@ -37,8 +37,8 @@
     },
     "multiparticle-cumulants": {
         "__ process switches __" : "this is a comment",
-        "processRec": "1",
-        "processRecSim": "0",
+        "processRec": "0",
+        "processRecSim": "1",
         "processSim": "0",
 
         "__ configure your task __" : "this is a comment",
@@ -50,37 +50,39 @@
         "cfWeightSwitch" : "true",
         "cfPrintSwitch" : "false",
 
-        "cfGeneralCutSwitch" : "true",
-        "cfVertexZCutSwitch" : "true",
-        "cfSel8CutSwitch" : "true",
+        "cfGeneralCutSwitch" : "false",
+        "cfVertexZCutSwitch" : "false",
+        "cfSel8CutSwitch" : "false",
         "cfCentCutSwitch" : "false",
         "cfNumContribCutSwitch" : "false",
         "cfNumTrackCutSwitch" : "false",
         "cfOccupancyCutSwitch" : "true",
-        "cfCentCorrCutSwitch" : "true",
-        "cfMultCorrCutSwitch" : "true",
-        "cfNumContribMultCorrCutSwitch" : "true",
+        "cfCentCorrCutSwitch" : "false",
+        "cfMultCorrCutSwitch" : "false",
+        "cfNumContribMultCorrCutSwitch" : "false",
 
-        "cfPtCutSwitch" : "true",
-        "cfEtaCutSwitch" : "true",
-        "cfSignCutSwitch" : "true",
-        "cfTpcNClsFoundCutSwitch" : "true",
-        "cfDCAXYCutSwitch" : "true",
-        "cfDCAZCutSwitch" : "true",
+        "cfPtCutSwitch" : "false",
+        "cfEtaCutSwitch" : "false",
+        "cfSignCutSwitch" : "false",
+        "cfTpcNClsFoundCutSwitch" : "false",
+        "cfDCAXYCutSwitch" : "false",
+        "cfDCAZCutSwitch" : "false",
         "cfHasTpcItsCutSwitch": "false",
 
         "cfVertexZCut" : {"values": ["-10.", "10."]},
         "cfCentCut" : {"values": ["50.", "60."]},
         "cfNumContribCut" : {"values": ["0.", "3000."]},
         "cfNumTrackCut" : {"values": ["50.", "450."]},
-        "cfOccupancyCut" : {"values": ["0.", "6000."]},
+        "cfOccupancyCut" : {"values": ["0.5", "6000."]},
         "cfCentABCorrCut" : {"values": ["1.188477855", "2.447662182", "0.8216937786", "-4.03104324"]},
         "cfCentACCorrCut" : {"values": ["1.189700835", "3.156701185", "0.8003282157", "-4.732205286"]},
         "cfCentBCCorrCut" : {"values": ["1.056918661", "2.633479441", "0.9209878969", "-2.514355236"]},
         "cfMultABCorrCut" : {"values": ["4.250464146", "31452.33765", "4.141988996", "-10855.93509"]},
         "cfMultACCorrCut" : {"values": ["3.51317219", "14814.35246", "2.723512573", "-9673.156564"]},
         "cfMultBCCorrCut" : {"values": ["0.8005160893", "-407.5493119", "0.6720369877", "-8280.835338"]},
-        "cfNumContribMultCorrCut" : {"values": ["0.03460083851", "37.38359596", "0.0256844967", "-537.3427212"]},
+        "cfNumContribMultACorrCut" : {"values": ["0.03460083851", "37.38359596", "0.0256844967", "-537.3427212"]},
+        "cfNumContribMultBCorrCut" : {"values": ["0.03460083851", "37.38359596", "0.0256844967", "-537.3427212"]},
+        "cfNumContribMultCCorrCut" : {"values": ["0.03460083851", "37.38359596", "0.0256844967", "-537.3427212"]},
 
         "cfPtCut" : {"values": ["0.2", "5.0"]},
         "cfEtaCut" : {"values": ["-0.8", "0.8"]},
@@ -109,9 +111,10 @@
         "cfFV0AMultBins": {"values": ["100", "0.", "200000."]},
         "cfVerXBins": {"values": ["100", "-0.0500000007", "0.0500000007"]},
         "cfVerYBins": {"values": ["100", "-0.0500000007", "0.0500000007"]},
-        "cfVerZBins": {"values": ["100","-50","50"]},
-        "cfNumContribBins": {"values": ["100","0.","8000"]},
-        "cfNumTrackBins": {"values": ["100","50.","450"]},
+        "cfVerZBins": {"values": ["100", "-50", "50"]},
+        "cfNumContribBins": {"values": ["100", "0.", "8000"]},
+        "cfNumTrackBins": {"values": ["100", "50.", "450"]},
+        "cfOccupancyBins": {"values": ["100", "0", "15000."]},
         "cfTwoParticleCorrBins": {"values": ["100", "-5e-2", "5e-2"]},
         "cfThreeParticleCorrBins": {"values": ["100", "-2e-3", "2e-3"]},
         "cfFourParticleCorrBins": {"values": ["100", "-1e-5", "1e-5"]},
