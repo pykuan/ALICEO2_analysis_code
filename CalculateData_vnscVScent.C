@@ -57,8 +57,8 @@ std::vector<std::string> dirBarlowTests;
 ofstream resultFile;
 const int maxRunNumber = 8;
 
-const std::vector<std::string> readBarlowTestTypeReal = {"phiVSall", "phiptVSall"};
-const std::vector<std::string> readBarlowTestTypeMC = {"ptVSall", "phiptVSall"};
+// const std::vector<std::string> readBarlowTestTypeReal = {"phiVSall", "phiptVSall"};
+// const std::vector<std::string> readBarlowTestTypeMC = {"ptVSall", "phiptVSall"};
 
 bool bSCnormalized = true;
 bool bCumulant = false;

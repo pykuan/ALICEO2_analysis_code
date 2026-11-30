@@ -184,11 +184,6 @@ enum EnEstmCorr {
   eEstmCorr_N
 };
 
-static constexpr std::array<const char*, eEstmCorr_N> EstmCorrName = {
-  "FT0CFT0M",
-  "FT0CFV0A",
-  "FT0MFV0A"};
-
 enum EnBeforeAfter {
   eBefore,
   eAfter,
@@ -406,8 +401,8 @@ struct MultiparticleCumulants { // this name is used in lower-case format to nam
     TList* fWeightHistogramsList = nullptr;
     // Fill phi/pt histograms with that run number:
     std::map<int, TH1F*> fPtRecByRunMap; // MC rec data pt histograms, valid if processMonteCarlo
-    std::map<int, TH1F*> fPtSimByRunMap;   // MC sim data pt histograms, valid if processMonteCarlo
-    std::map<int, TH1F*> fPhiByRunMap;    // Phi histograms, valid for both processRealData and processMonteCarlo
+    std::map<int, TH1F*> fPtSimByRunMap; // MC sim data pt histograms, valid if processMonteCarlo
+    std::map<int, TH1F*> fPhiByRunMap;   // Phi histograms, valid for both processRealData and processMonteCarlo
     // Make weight histograms locally. Upload weight histograms to CCDB:
     std::vector<TH1F*> fWeightHistograms;         // Get all weight histograms with that run number
     std::map<int, TH1F*> fPhiWeightHistogramsMap; // Get phi weight histograms
@@ -980,11 +975,7 @@ struct MultiparticleCumulants { // this name is used in lower-case format to nam
           continue;
         }
         TString histName = hist->GetName();
-        if (histName.BeginsWith("wPhiReal") && doprocessRec) {
-          delete phiWeightHist;
-          phiWeightHist = dynamic_cast<TH1F*>(hist->Clone(Form("wPhi_run%d", ebye.fRunNumber)));
-          break;
-        } else if (histName.BeginsWith("wPhiMC") && doprocessRecSim) {
+        if ((histName.BeginsWith("wPhiReal") && doprocessRec) || (histName.BeginsWith("wPhiMC") && doprocessRecSim)) {
           delete phiWeightHist;
           phiWeightHist = dynamic_cast<TH1F*>(hist->Clone(Form("wPhi_run%d", ebye.fRunNumber)));
           break;
@@ -1916,10 +1907,10 @@ struct MultiparticleCumulants { // this name is used in lower-case format to nam
     float maxCent = 0.;
 
     if (histType == eQACent) {
-        const auto& lCentBins = lQABins[histType];
-        nBinsCent = static_cast<int>(lCentBins[0]);
-        minCent = lCentBins[1];
-        maxCent = lCentBins[2];
+      const auto& lCentBins = lQABins[histType];
+      nBinsCent = static_cast<int>(lCentBins[0]);
+      minCent = lCentBins[1];
+      maxCent = lCentBins[2];
     } else {
       const auto& lCentBinsX = lQABins[histType]; // MultBins
       nBinsCentX = static_cast<int>(lCentBinsX[0]);
@@ -1929,7 +1920,7 @@ struct MultiparticleCumulants { // this name is used in lower-case format to nam
       nBinsCentY = static_cast<int>(lCentBinsY[0]);
       minCentY = lCentBinsY[1];
       maxCentY = lCentBinsY[2];
-    } 
+    }
 
     for (int ba = 0; ba < eBeforeAfter_N; ba++) {
       std::string name = Form("fHist%s[%s cut]", QAHistNames[histType], BeforeAfterNames[ba]);
@@ -1951,7 +1942,7 @@ struct MultiparticleCumulants { // this name is used in lower-case format to nam
         qa.fQAHistograms[histType][ba] = new TH2F(name.c_str(), namefull.c_str(), nBinsCentX, minCentX, maxCentX, nBinsCentY, minCentY, maxCentY);
         qa.fQAHistograms[histType][ba]->GetYaxis()->SetTitle("NContributors");
         qa.fQAHistograms[histType][ba]->GetXaxis()->SetTitle(Form("%s Multiplicity", estm));
-      } 
+      }
       qa.fQAHistogramsList->Add(qa.fQAHistograms[histType][ba]);
     }
   }

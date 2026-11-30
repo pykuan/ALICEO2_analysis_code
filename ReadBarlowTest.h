@@ -10,7 +10,13 @@
 
 using namespace std;
 
-// [#cent]
+inline const std::vector<std::string> readBarlowTestTypeReal = {
+    "phiVSall", "phiptVSall"
+};
+
+inline const std::vector<std::string> readBarlowTestTypeMC = {
+    "ptVSall", "phiptVSall"
+};
 
 inline std::array<double, 8> ReadBarlowTest(const char* dataSysErr, const char* observable){
 

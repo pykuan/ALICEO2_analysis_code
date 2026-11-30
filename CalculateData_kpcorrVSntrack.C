@@ -80,6 +80,7 @@ double FourPCorrSysErr[n4][nbin];
 double nTracks[nbin];
 
 const char* dataDir = "/scratch3/go52dab/O2tutorial/test20260922_analysis/";
+const char* id = "_id63732";
 const double quiet_nan = std::numeric_limits<double>::quiet_NaN();
 
 int CalculateData_kpcorrVSntrack() {
@@ -91,7 +92,7 @@ int CalculateData_kpcorrVSntrack() {
 
         TFile* analysisFile = TFile::Open(Form("%sMCdata/%d/AnalysisResults.root", dataDir, runNumber[i]), "read"); // Form("%sMCdata/544886/AnalysisResults.root", dataDir)
 
-        TString dirName = "multiparticle-cumulants";
+        TString dirName = Form("multiparticle-cumulants%s", id);
 
         TDirectory* dir = dynamic_cast<TDirectory*>(analysisFile->Get(dirName.Data()));
 
@@ -267,19 +268,26 @@ int CalculateData_kpcorrVSntrack() {
 
 // void Barlow(){
 
-//     for (int i=0; i<nCentBins; i++) {
-//         for(int j=0; j<nObservables; j++) {
-//             SysErr[j][i] = 0.;
-//         }
-//     }
+    for (int bin = 0; bin < nbin; bin++) {
+        for (int obs = 0; obs < n2; obs++) {
+            TwoPCorrSysErr[obs][bin] = 0.;
+        }
+        for (int obs = 0; obs < n3; obs++) {
+            ThreePCorrSysErr[obs][bin] = 0.;
+        }
+        for (int obs = 0; obs < n4; obs++) {
+            FourPCorrSysErr[obs][bin] = 0.;
+        }
+    }
 
-//     double a[nObservables][nCentBins] = {};
-//     for (int m=0; m<nObservables; m++) {
+//     double a2[n2][nbin] = {};
+//     double a3[n3][nbin] = {};
+//     double a4[n4][nbin] = {};
+//     for (int obs=0; obs<n2; obs++) {
 //         for (int n=0; n<nBarlowTests; n++) {
-//             // std::cout << "reading: " << dirBarlowTests[n] << '\n';
-//             auto array = ReadBarlowTest(dirBarlowTests[n].c_str(), observablesList[m]);
+//             auto array = ReadBarlowTest(dirBarlowTests[n].c_str(), observablesList[obs]);
 //             for (int p=0; p<nCentBins; p++) {
-//                 a[m][p] += std::pow(array[p], 2);
+//                 a[obs][p] += std::pow(array[p], 2);
 //             }
 //         }
 
@@ -307,38 +315,91 @@ int CalculateData_kpcorrVSntrack() {
 
 // }
 
+    ofstream resultFile;
+    resultFile.open("result/data/result_kpcorrVSntrack_MCdata.csv");
+
+    string obsname;
+    for(int obs = 0; obs < n2 + n3 + n4; obs++) {
+
+        if (obs < n2) obsname = Form("#LT#LT2#GT#GT_{%d %d}", TwoPCorrName[obs][0], TwoPCorrName[obs][1]);
+        else if (obs < n2 + n3) obsname = Form("#LT#LT3#GT#GT_{%d %d %d}", ThreePCorrName[obs - n2][0], ThreePCorrName[obs - n2][1], ThreePCorrName[obs - n2][2]);
+        else obsname = Form("#LT#LT4#GT#GT_{%d %d %d %d}", FourPCorrName[obs - n2 - n3][0], FourPCorrName[obs - n2 - n3][1], FourPCorrName[obs - n2 - n3][2], FourPCorrName[obs - n2 - n3][3]);
+
+        resultFile << "#:" << obsname << endl;
+        resultFile << "X,DUMMY,DUMMY," << obsname << ",stat +,stat -,sys +,sys -" << endl;
+        for (int bin = 0; bin < nbin; bin++) {
+            if (obs < n2) {
+                resultFile << nTracks[bin] << "," // CENTRALITY [PCT]
+                            << 0. << "," // CENTRALITY [PCT] LOW
+                            << 0. << "," // CENTRALITY [PCT] HIGH
+                            << TwoPCorr[obs][bin] << "," // V2{2}
+                            << TwoPCorrStatErr[obs][bin] << "," // stat +
+                            << - TwoPCorrStatErr[obs][bin] << "," // stat -
+                            << TwoPCorrSysErr[obs][bin] << "," // sys +
+                            << - TwoPCorrSysErr[obs][bin] // sys -
+                            << endl;
+            } else if (obs < n2 + n3) {
+                resultFile << nTracks[bin] << "," // CENTRALITY [PCT]
+                            << 0. << "," // CENTRALITY [PCT] LOW
+                            << 0. << "," // CENTRALITY [PCT] HIGH
+                            << ThreePCorr[obs - n2][bin] << "," // V2{2}
+                            << ThreePCorrStatErr[obs - n2][bin] << "," // stat +
+                            << - ThreePCorrStatErr[obs - n2][bin] << "," // stat -
+                            << ThreePCorrSysErr[obs - n2][bin] << "," // sys +
+                            << - ThreePCorrSysErr[obs - n2][bin] // sys -
+                            << endl;
+            } else {
+                resultFile << nTracks[bin] << "," // CENTRALITY [PCT]
+                            << 0. << "," // CENTRALITY [PCT] LOW
+                            << 0. << "," // CENTRALITY [PCT] HIGH
+                            << FourPCorr[obs - n2 - n3][bin] << "," // V2{2}
+                            << FourPCorrStatErr[obs - n2 - n3][bin] << "," // stat +
+                            << - FourPCorrStatErr[obs - n2 - n3][bin] << "," // stat -
+                            << FourPCorrSysErr[obs - n2 - n3][bin] << "," // sys +
+                            << - FourPCorrSysErr[obs - n2 - n3][bin] // sys -
+                            << endl;
+            }
+
+        }
+        resultFile << endl;
+    }
+
+    resultFile.close();
+
+
+
 
     // plot
 
-    TGraph* g2[n2];
-    TGraph* g3[n3];
-    TGraph* g4[n4];
-    TCanvas* c = new TCanvas("c", "c", 800, 600);
+    // TGraph* g2[n2];
+    // TGraph* g3[n3];
+    // TGraph* g4[n4];
+    // TCanvas* c = new TCanvas("c", "c", 800, 600);
 
-    for(int i = 0; i < n2; i++) {
-        g2[i] = new TGraph(nbin, nTracks, TwoPCorr[i]);
-        g2[i]->Draw();
-        g2[i]->GetYaxis()->SetTitle(Form("#LT#LT2#GT#GT_{%d,%d}", TwoPCorrName[i][0], TwoPCorrName[i][1]));
-        c->Print(Form("result/temp_2p_%d%d.png", TwoPCorrName[i][0], TwoPCorrName[i][1]));
-        c->Clear();
-        delete g2[i];
-    }
-    for(int i = 0; i < n3; i++) {
-        g3[i] = new TGraph(nbin, nTracks, ThreePCorr[i]);
-        g3[i]->Draw();
-        g3[i]->GetYaxis()->SetTitle(Form("#LT#LT3#GT#GT_{%d,%d,%d}", ThreePCorrName[i][0], ThreePCorrName[i][1], ThreePCorrName[i][2]));
-        c->Print(Form("result/temp_3p_%d%d%d.png", ThreePCorrName[i][0], ThreePCorrName[i][1], ThreePCorrName[i][2]));
-        c->Clear();
-        delete g3[i];
-    }
-    for(int i = 0; i < n4; i++) {
-        g4[i] = new TGraph(nbin, nTracks, FourPCorr[i]);
-        g4[i]->Draw();
-        g4[i]->GetYaxis()->SetTitle(Form("#LT#LT4#GT#GT_{%d,%d,%d,%d}", FourPCorrName[i][0], FourPCorrName[i][1], FourPCorrName[i][2], FourPCorrName[i][3]));
-        c->Print(Form("result/temp_4p_%d%d%d%d.png", FourPCorrName[i][0], FourPCorrName[i][1], FourPCorrName[i][2], FourPCorrName[i][3]));
-        c->Clear();
-        delete g4[i];
-    }
+    // for(int i = 0; i < n2; i++) {
+    //     g2[i] = new TGraph(nbin, nTracks, TwoPCorr[i]);
+    //     g2[i]->Draw();
+    //     g2[i]->GetYaxis()->SetTitle(Form("#LT#LT2#GT#GT_{%d,%d}", TwoPCorrName[i][0], TwoPCorrName[i][1]));
+    //     c->Print(Form("result/temp_2p_%d%d.png", TwoPCorrName[i][0], TwoPCorrName[i][1]));
+    //     c->Clear();
+    //     delete g2[i];
+    // }
+    // for(int i = 0; i < n3; i++) {
+    //     g3[i] = new TGraph(nbin, nTracks, ThreePCorr[i]);
+    //     g3[i]->Draw();
+    //     g3[i]->GetYaxis()->SetTitle(Form("#LT#LT3#GT#GT_{%d,%d,%d}", ThreePCorrName[i][0], ThreePCorrName[i][1], ThreePCorrName[i][2]));
+    //     c->Print(Form("result/temp_3p_%d%d%d.png", ThreePCorrName[i][0], ThreePCorrName[i][1], ThreePCorrName[i][2]));
+    //     c->Clear();
+    //     delete g3[i];
+    // }
+    // for(int i = 0; i < n4; i++) {
+    //     g4[i] = new TGraph(nbin, nTracks, FourPCorr[i]);
+    //     g4[i]->Draw();
+    //     g4[i]->GetYaxis()->SetTitle(Form("#LT#LT4#GT#GT_{%d,%d,%d,%d}", FourPCorrName[i][0], FourPCorrName[i][1], FourPCorrName[i][2], FourPCorrName[i][3]));
+    //     c->Print(Form("result/temp_4p_%d%d%d%d.png", FourPCorrName[i][0], FourPCorrName[i][1], FourPCorrName[i][2], FourPCorrName[i][3]));
+    //     c->Clear();
+    //     delete g4[i];
+    // }
 
     return 0;
 }

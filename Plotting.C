@@ -28,6 +28,7 @@ const char* resultPath_vnscVScent_MC = "result/data/result_vnscVScent_MCdata.csv
 const char* resultPath_trending = "result/data/result_trending_realdata.csv";
 const char* resultPath_root_cutchecks = "/scratch3/go52dab/O2tutorial/test20260922_analysis/realdata/AnalysisResults.root";
 const char* resultPath_weights = "/scratch3/go52dab/O2tutorial/analysis_code/weights.root";
+const char* resultPath_kpcorrVSntrack = "result/data/result_kpcorrVSntrack_MCdata.csv";
 
 const int nRunNumberMC = 4;
 const int nRunNumberReal = 8;
@@ -1050,6 +1051,45 @@ void plotNSC(int index, TGraphErrors* resultGraphReal, TGraphErrors* resultGraph
   // delete multigraph;
 }
 
+void plotNonflowContrib(int index, std::vector<TGraphErrors*> gs) {
+
+  TF1 *f;
+
+  TCanvas* c = new TCanvas("c", "c", 1600, 1200);
+  c->SetGrid();
+  TLegend* legend;
+  int i = 0;
+  for(TGraphErrors* g : gs) {
+
+    g->SetMarkerStyle(20);
+    g->SetMarkerColor(kGreen + 2);
+    g->GetXaxis()->SetTitle("Number of tracks");
+    g->SetTitle("");
+
+    legend = new TLegend(0.7, 0.55, 0.85, 0.65);
+    legend->AddEntry((TObject*)0, "PYTHIA8", "");
+    legend->AddEntry((TObject*)0, "5.36 TeV", "");
+    legend->AddEntry(g, g->GetName());
+
+    g->Draw("ap");
+    legend->SetBorderSize(0);
+    legend->Draw();
+
+    f = new TF1("f", Form("[0] * pow(x, %d) + [1]", 1 - index), TMath::MinElement(g->GetN(), g->GetX()), TMath::MaxElement(g->GetN(), g->GetX()));
+    g->Fit("f", "R");
+    // f->Draw("same");
+
+
+    c->Print(Form("result/plots/chap4_nonflow_%dp_%d.png", index, i));
+    c->Print(Form("result/plots/chap4_nonflow_%dp_%d.pdf", index, i));
+    c->Clear();
+    delete legend;
+    delete f;
+    i++;
+  }
+  delete c;
+
+}
 
 void plotTrending(std::vector<TGraphErrors*> TrendingGraphs)
 {
@@ -1366,6 +1406,7 @@ void plotPtWeights(TFile* weightFile, const int runNumber)
 }
 
 
+
 int Plotting(bool isNormalized = true, bool isCumulant = false)
 {
   bNormalized = isNormalized;
@@ -1413,13 +1454,15 @@ int Plotting(bool isNormalized = true, bool isCumulant = false)
   const auto resultData_root_cutchecks = TFile::Open(resultPath_root_cutchecks, "read");
   const auto resultData_root_weights = TFile::Open(resultPath_weights, "read");
 
+  const auto resultData_nonflow_contrib = loadtable(resultPath_kpcorrVSntrack, true, false);
+  const size_t n2 = 4;
+  const size_t n3 = 5;
+  const size_t n4 = 3;
+  const std::vector<TGraphErrors*> resultData_nonflow_contrib_2pcorr(resultData_nonflow_contrib.begin(), resultData_nonflow_contrib.begin() + n2);
+  const std::vector<TGraphErrors*> resultData_nonflow_contrib_3pcorr(resultData_nonflow_contrib.begin() + n2, resultData_nonflow_contrib.begin() + n2 + n3);
+  const std::vector<TGraphErrors*> resultData_nonflow_contrib_4pcorr(resultData_nonflow_contrib.begin() + n2 + n3, resultData_nonflow_contrib.begin() + n2 + n3 + n4);
 
   if (!bCumulant) {
-
-    // vn without comparison
-    // plotFlow(2, dynamic_cast<TGraphErrors*>(resultData_vnscVScent_real[0]->Clone()), dynamic_cast<TGraphErrors*>(resultData_vnscVScent_MC[0]->Clone()), dynamic_cast<TGraphErrors*>(resultData_vnscVScent_real[1]->Clone()), dynamic_cast<TGraphErrors*>(resultData_vnscVScent_MC[1]->Clone()), dataV2Compare, dataV3V4Compare, false);
-    // plotFlow(3, dynamic_cast<TGraphErrors*>(resultData_vnscVScent_real[2]->Clone()), dynamic_cast<TGraphErrors*>(resultData_vnscVScent_MC[2]->Clone()), dynamic_cast<TGraphErrors*>(resultData_vnscVScent_real[3]->Clone()), dynamic_cast<TGraphErrors*>(resultData_vnscVScent_MC[3]->Clone()), dataV2Compare, dataV3V4Compare, false);
-    // plotFlow(4, dynamic_cast<TGraphErrors*>(resultData_vnscVScent_real[4]->Clone()), dynamic_cast<TGraphErrors*>(resultData_vnscVScent_MC[4]->Clone()), dynamic_cast<TGraphErrors*>(resultData_vnscVScent_real[5]->Clone()), dynamic_cast<TGraphErrors*>(resultData_vnscVScent_MC[5]->Clone()), dataV2Compare, dataV3V4Compare, false);
 
     // vn with comparison
     plotFlow(2, dynamic_cast<TGraphErrors*>(resultData_vnscVScent_real[11]->Clone()), dynamic_cast<TGraphErrors*>(resultData_vnscVScent_MC[11]->Clone()), resultData_vnscVScent_real[1], resultData_vnscVScent_MC[1], dataV2Compare, dataV3V4Compare, 
@@ -1468,6 +1511,10 @@ int Plotting(bool isNormalized = true, bool isCumulant = false)
       for (int const& i : runNumberReal) {
         plotPhiWeights(resultData_root_weights, i);
       }
+
+      plotNonflowContrib(2, resultData_nonflow_contrib_2pcorr);
+      plotNonflowContrib(3, resultData_nonflow_contrib_3pcorr);
+      plotNonflowContrib(4, resultData_nonflow_contrib_4pcorr);
 
     }
 
