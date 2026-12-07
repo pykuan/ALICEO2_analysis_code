@@ -55,7 +55,7 @@ const int runNumber[nRun] = {544886, 544868, 544122, 544116}; //544886, 544868, 
 // size_t n2 = 4;
 // size_t n3 = 3;
 // size_t n4 = 5;
-const size_t nbin = 20;
+const size_t nbin = 80;
 
 double TwoPCorrByRun[nRun][n2][nbin];
 double ThreePCorrByRun[nRun][n3][nbin];
@@ -80,7 +80,7 @@ double FourPCorrSysErr[n4][nbin];
 double nTracks[nbin];
 
 const char* dataDir = "/scratch3/go52dab/O2tutorial/test20260922_analysis/";
-const char* id = "_id63732";
+const char* id = "";
 const double quiet_nan = std::numeric_limits<double>::quiet_NaN();
 
 int CalculateData_kpcorrVSntrack() {

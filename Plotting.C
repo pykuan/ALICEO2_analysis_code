@@ -65,6 +65,31 @@ double getYMax(TMultiGraph* mg, bool errbar = true){
     return yMax;
 }
 
+
+double getYMax(TGraphErrors* gr, bool errbar = true){
+
+    // get maximum
+    double yMax = -std::numeric_limits<double>::infinity();
+
+    auto gr_arr = gr->GetY();
+    auto grerr_arr = gr->GetEY();
+
+    for (int i = 0; i < gr->GetN(); i++) {
+      double element_pos = 0.;
+      if (errbar) {
+        element_pos = gr_arr[i] + grerr_arr[i];
+      } else {
+        element_pos = gr_arr[i];
+      }
+      if (element_pos > yMax) {
+          yMax = element_pos;
+      }
+    }
+
+    return yMax;
+}
+
+
 double getYMin(TMultiGraph* mg, bool errbar = true){
 
     // get minimum
@@ -90,6 +115,29 @@ double getYMin(TMultiGraph* mg, bool errbar = true){
         }
       }
     }
+    return yMin;
+}
+
+double getYMin(TGraphErrors* gr, bool errbar = true){
+
+    // get minimum
+    double yMin = std::numeric_limits<double>::infinity();
+
+    auto gr_arr = gr->GetY();
+    auto grerr_arr = gr->GetEY();
+
+    for (int i = 0; i < gr->GetN(); i++) {
+      double element_neg = 0.;
+      if (errbar) {
+        element_neg = gr_arr[i] - grerr_arr[i];
+      } else {
+        element_neg = gr_arr[i];
+      }
+      if (element_neg < yMin) {
+          yMin = element_neg;
+      }
+    }
+
     return yMin;
 }
 
@@ -1066,19 +1114,28 @@ void plotNonflowContrib(int index, std::vector<TGraphErrors*> gs) {
     g->GetXaxis()->SetTitle("Number of tracks");
     g->SetTitle("");
 
-    legend = new TLegend(0.7, 0.55, 0.85, 0.65);
+    double g_max = getYMax(g);
+    double g_min = getYMin(g);
+
+    if (std::abs(g_max) > std::abs(g_min)) {
+      legend = new TLegend(0.7, 0.72, 0.85, 0.85);
+    } else {
+      legend = new TLegend(0.7, 0.25, 0.85, 0.38); // 0.7, 0.25, 0.85, 0.35
+    }
+
     legend->AddEntry((TObject*)0, "PYTHIA8", "");
     legend->AddEntry((TObject*)0, "5.36 TeV", "");
     legend->AddEntry(g, g->GetName());
 
     g->Draw("ap");
-    legend->SetBorderSize(0);
-    legend->Draw();
 
     f = new TF1("f", Form("[0] * pow(x, %d) + [1]", 1 - index), TMath::MinElement(g->GetN(), g->GetX()), TMath::MaxElement(g->GetN(), g->GetX()));
     g->Fit("f", "R");
     // f->Draw("same");
 
+    legend->AddEntry(f, "Fit");
+    legend->SetBorderSize(0);
+    legend->Draw();
 
     c->Print(Form("result/plots/chap4_nonflow_%dp_%d.png", index, i));
     c->Print(Form("result/plots/chap4_nonflow_%dp_%d.pdf", index, i));
@@ -1456,8 +1513,8 @@ int Plotting(bool isNormalized = true, bool isCumulant = false)
 
   const auto resultData_nonflow_contrib = loadtable(resultPath_kpcorrVSntrack, true, false);
   const size_t n2 = 4;
-  const size_t n3 = 5;
-  const size_t n4 = 3;
+  const size_t n3 = 3;
+  const size_t n4 = 5;
   const std::vector<TGraphErrors*> resultData_nonflow_contrib_2pcorr(resultData_nonflow_contrib.begin(), resultData_nonflow_contrib.begin() + n2);
   const std::vector<TGraphErrors*> resultData_nonflow_contrib_3pcorr(resultData_nonflow_contrib.begin() + n2, resultData_nonflow_contrib.begin() + n2 + n3);
   const std::vector<TGraphErrors*> resultData_nonflow_contrib_4pcorr(resultData_nonflow_contrib.begin() + n2 + n3, resultData_nonflow_contrib.begin() + n2 + n3 + n4);
@@ -1519,7 +1576,7 @@ int Plotting(bool isNormalized = true, bool isCumulant = false)
     }
 
   } else {
-    plot2pCumulant(dynamic_cast<TGraphErrors*>(resultData_vnscVScent_MC[10]->Clone()), dynamic_cast<TGraphErrors*>(resultData_vnscVScent_MC[13]->Clone()), dynamic_cast<TGraphErrors*>(resultData_vnscVScent_MC[16]->Clone())); //11, 14, 17
+    plot2pCumulant(dynamic_cast<TGraphErrors*>(resultData_vnscVScent_MC[11]->Clone()), dynamic_cast<TGraphErrors*>(resultData_vnscVScent_MC[14]->Clone()), dynamic_cast<TGraphErrors*>(resultData_vnscVScent_MC[17]->Clone())); //11, 14, 17
     plot4pCumulant(resultData_vnscVScent_MC[1], resultData_vnscVScent_MC[3], resultData_vnscVScent_MC[5], resultData_vnscVScent_real[5]);
   }
 

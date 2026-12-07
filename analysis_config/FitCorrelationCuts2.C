@@ -357,15 +357,14 @@ void RunAll(const char* realMC, const char* ba, const char* id) {
 
 }
 
-int FitCorrelationCuts()
+int FitCorrelationCuts2()
 {
   // RunAll("realdata", "before", "multFT0M", "");
   // RunAll("realdata", "before", "multFV0A", "_id62521");
   // RunAll("realdata", "before", "multFT0C", "_id62520");
 
-  RunAll("MCdata", "before", "multFT0M", "_id62802");
-  RunAll("MCdata", "before", "multFV0A", "_id62521");
-  RunAll("MCdata", "before", "multFT0C", "_id62520");
+  RunAll("MCdata", "before", "");
+  RunAll("realdata", "before", "");
 
   return 0;
 }
