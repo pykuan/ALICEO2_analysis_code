@@ -13,8 +13,9 @@
 /// \brief Task for producing multiparticle cumulants
 /// \author Pei-Ying Kuan, TU München, pei-ying.kuan@cern.ch
 
-#include "Common/CCDB/ctpRateFetcher.h"
 #include "Common/CCDB/EventSelectionParams.h"
+#include "Common/CCDB/RCTSelectionFlags.h"
+#include "Common/CCDB/ctpRateFetcher.h"
 #include "Common/DataModel/Centrality.h"
 #include "Common/DataModel/EventSelection.h"
 #include "Common/DataModel/Multiplicity.h"
@@ -50,6 +51,7 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <map>
 #include <string>
 #include <vector>
@@ -963,8 +965,8 @@ struct MultiparticleCumulants { // this name is used in lower-case format to nam
     std::string stringRunNumber = std::to_string(ebye.fRunNumber);
     const auto rlRunDurationPair = ccdb.service->getRunDuration(ebye.fRunNumber);
     // ebye.fRunDuration = static_cast<double>((rlRunDurationPair.second - rlRunDurationPair.first) * 1e-3);
-    double rlTime = static_cast<double>((bc.timestamp() - rlRunDurationPair.first) * 1e-3); // ms->s
-    float rlInteractionRate = static_cast<float>(irFetcher.fetch(ccdb.service, ebye.fTimeStamp, ebye.fRunNumber, "ZNC hadronic"));
+    auto rlTime = static_cast<double>((bc.timestamp() - rlRunDurationPair.first) * 1e-3); // ms->s
+    auto rlInteractionRate = static_cast<float>(irFetcher.fetch(ccdb.service, ebye.fTimeStamp, ebye.fRunNumber, "ZNC hadronic"));
     // LOGF(info, "time stamp: %d, interaction rate: %f", ebye.fTimeStamp, rlInteractionRate);
     // LOGF(info, "ITS bad=%d, ITS limited=%d, missing=%d", static_cast<int>(collision.rct_bit(o2::aod::rctsel::kITSBad)), static_cast<int>(collision.rct_bit(o2::aod::rctsel::kITSLimAccMCRepr)), static_cast<int>(collision.rct_bit(o2::aod::rctsel::kCcdbObjectLoaded)));
 
@@ -1499,7 +1501,9 @@ struct MultiparticleCumulants { // this name is used in lower-case format to nam
           pc.fParticleHistograms[eDCAZ][eRec][eAfter]->Fill(track.dcaZ());
 
           // Fill phi vs. time QA histogram after cut:
-          qa.fQAHistograms[eQAPhiTime][eAfter]->Fill(rlTime, track.phi());
+          if (qa.fQASwitch) {
+            qa.fQAHistograms[eQAPhiTime][eAfter]->Fill(rlTime, track.phi());
+          }
 
           // Calculating Q-vector after cut:
           for (int h = 0; h < mcc.MaxHarmonic; h++) {
@@ -1539,7 +1543,7 @@ struct MultiparticleCumulants { // this name is used in lower-case format to nam
         if constexpr (rs == eRecAndSim) {
           if (!track.has_mcParticle()) {
             if (tc.fPrintSwitch) {
-              LOGF(warning, "  No MC particle for this track, skip...");
+              LOGF(warning, "No MC particle for this track, skip...");
             }
           } else {
             // Corresponding MC truth simulated particle
