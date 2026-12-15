@@ -10,7 +10,7 @@
         "step-value-enumeration": "1",
 
         "__ realdata __": "this is a comment",
-        "aod-file-private": "/scratch3/go52dab/O2tutorial/analysis_code/realdata/544116/AO2D.root",
+        "aod-file-private": "/scratch3/go52dab/O2tutorial/analysis_code/realdata/AO2D.root",
 
         "__ MCdata __": "this is a comment",
         "__aod-file-private": "/scratch3/go52dab/O2tutorial/analysis_code/MCdata/AO2D.root"
@@ -60,6 +60,7 @@
         "cfCentCorrCutSwitch" : "true",
         "cfMultCorrCutSwitch" : "true",
         "cfNumContribMultCorrCutSwitch" : "true",
+        "cfNumTrackMultCorrCutSwitch" : "false",
 
         "cfPtCutSwitch" : "true",
         "cfEtaCutSwitch" : "true",
@@ -86,6 +87,9 @@
         "cfNumContribMultACorrCut" : {"values": ["0.1554355822", "189.7811007", "0.09739297618", "-275.6378924"]},
         "cfNumContribMultBCorrCut" : {"values": ["0.03339898435", "90.69584753", "0.02274122987", "-412.4014558"]},
         "cfNumContribMultCCorrCut" : {"values": ["0.04758380261", "199.2976024", "0.03199679229", "-338.0412577"]},
+        "cfNumTrackMultACorrCut" : {"values": ["0.04758380261", "199.2976024", "0.03199679229", "-338.0412577"]},
+        "cfNumTrackMultBCorrCut" : {"values": ["0.04758380261", "199.2976024", "0.03199679229", "-338.0412577"]},
+        "cfNumTrackMultCCorrCut" : {"values": ["0.04758380261", "199.2976024", "0.03199679229", "-338.0412577"]},
 
         "cfPtCut" : {"values": ["0.2", "5.0"]},
         "cfEtaCut" : {"values": ["-0.8", "0.8"]},
@@ -116,7 +120,7 @@
         "cfVerZBins": {"values": ["100","-50","50"]},
         "cfNumContribBins": {"values": ["100","0.","8000"]},
     
-        "cfNumTrackBins": {"values": ["100", "50.", "450"]},
+        "cfNumTrackBins": {"values": ["100", "0.", "20000."]},
     
         "cfOccupancyBins": {"values": ["100", "0", "15000."]},
         "cfInteractionRateBins": {"values": ["200", "0.", "50000."]},
