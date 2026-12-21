@@ -237,6 +237,7 @@ struct MultiparticleCumulants { // this name is used in lower-case format to nam
   Configurable<bool> cfQASwitch{"cfQASwitch", true, "quality assurance switch"};
   Configurable<bool> cfWeightSwitch{"cfWeightSwitch", true, "weight switch"};
   Configurable<bool> cfPrintSwitch{"cfPrintSwitch", true, "printing result switch"};
+  Configurable<std::vector<int>> cfPhiTimeITSLayers{"cfPhiTimeITSLayers", {0, 0, 0, 0, 0, 0, 0}, "required ITS layers for phi-time QA"};
 
   // *) Event cut switches
   Configurable<bool> cfGeneralCutSwitch{"cfGeneralCutSwitch", true, "NoCollInTimeRangeStandard, NoCollInRofStandard, NoSameBunchPileup, IsVertexITSTPC, IsGoodITSLayersAll, IsGoodZvtxFT0vsPV, NoHighMultCollInPrevRof"};
@@ -412,6 +413,8 @@ struct MultiparticleCumulants { // this name is used in lower-case format to nam
 
   struct QAHistograms {
     bool fQASwitch = kTRUE;
+    std::vector<int> fPhiTimeITSLayers = {0, 0, 0, 0, 0, 0, 0};
+    unsigned int fPhiTimeITSLayersMask = 0;
     TList* fQAHistogramsList = nullptr;
     std::array<std::array<TH2F*, 2>, eQAHistograms_N> fQAHistograms{}; // [type][before/after cut]
   } qa;
@@ -1465,7 +1468,10 @@ struct MultiparticleCumulants { // this name is used in lower-case format to nam
 
         // Fill phi vs. time QA histogram before cut:
         if (qa.fQASwitch) {
-          qa.fQAHistograms[eQAPhiTime][eBefore]->Fill(rlTime, track.phi());
+          bool bITSLayers = (track.itsClusterMap() & qa.fPhiTimeITSLayersMask) == qa.fPhiTimeITSLayersMask;
+          if (bITSLayers) {
+            qa.fQAHistograms[eQAPhiTime][eBefore]->Fill(rlTime, track.phi());
+          }
         }
 
         // Calculating Q-vector before cut:
@@ -1527,7 +1533,10 @@ struct MultiparticleCumulants { // this name is used in lower-case format to nam
 
           // Fill phi vs. time QA histogram after cut:
           if (qa.fQASwitch) {
-            qa.fQAHistograms[eQAPhiTime][eAfter]->Fill(rlTime, track.phi());
+            bool bITSLayers = (track.itsClusterMap() & qa.fPhiTimeITSLayersMask) == qa.fPhiTimeITSLayersMask;
+            if (bITSLayers) {
+              qa.fQAHistograms[eQAPhiTime][eAfter]->Fill(rlTime, track.phi());
+            }
           }
 
           // Calculating Q-vector after cut:
@@ -2014,8 +2023,13 @@ struct MultiparticleCumulants { // this name is used in lower-case format to nam
       std::string name = Form("fHist%s[%s cut]", QAHistNames[histType], BeforeAfterNames[ba]);
       std::string namefull;
 
-      if (histType == eQACent || histType == eQAPhiTime) {
+      if (histType == eQACent) {
         namefull = Form("Quality assurance of %s %s", tc.fCentEstm.c_str(), QAHistNames[histType]);
+      } else if (histType == eQAPhiTime) {
+        namefull = Form("Quality assurance of %s with ITS layers:", QAHistNames[histType]);
+        for (size_t i = 0; i < qa.fPhiTimeITSLayers.size(); i++) {
+          namefull += Form(" %d", qa.fPhiTimeITSLayers[i]);
+        }
       } else if (histType == eQAMultANumContrib || histType == eQAMultBNumContrib || histType == eQAMultCNumContrib) {
         const char* estm = MultEstmNames[histType - eQAMultANumContrib];
         namefull = Form("Quality assurance of %s Multiplicity vs. NContributors", estm);
@@ -2237,6 +2251,13 @@ struct MultiparticleCumulants { // this name is used in lower-case format to nam
       tc.fMultBins = tc.fFV0AMultBins;
     } else {
       LOGF(fatal, "Invalid multiplicity estimator: %s", tc.fMultEstm.c_str());
+    }
+
+    qa.fPhiTimeITSLayers = cfPhiTimeITSLayers;
+    for (size_t i = 0; i < qa.fPhiTimeITSLayers.size(); i++) {
+      if (qa.fPhiTimeITSLayers[i] == 1) {
+        qa.fPhiTimeITSLayersMask |= (1u << i);
+      }
     }
 
     // *) Book base list:

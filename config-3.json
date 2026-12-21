@@ -49,6 +49,8 @@
         "cfQASwitch" : "true",
         "cfWeightSwitch" : "true",
         "cfPrintSwitch" : "false",
+        "cfPhiTimeITSLayers": {"values": ["0", "1", "0", "0", "0", "0", "0"]},
+
         "cfGeneralCutSwitch" : "true",
         "cfVertexZCutSwitch" : "true",
         "cfSel8CutSwitch" : "true",
