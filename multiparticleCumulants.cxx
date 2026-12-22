@@ -409,6 +409,7 @@ struct MultiparticleCumulants { // this name is used in lower-case format to nam
   struct EventHistograms {
     TList* fEventHistogramsList = nullptr;
     std::array<std::array<std::array<TH1F*, 2>, eBeforeAfter_N>, eEventHistograms_N> fEventHistograms{}; // [type][before/after cut][rec/sim]
+    std::map<int, std::pair<int64_t, int64_t>> fRunDurationMap;
   } ev;
 
   struct QAHistograms {
@@ -985,16 +986,17 @@ struct MultiparticleCumulants { // this name is used in lower-case format to nam
     }
 
     // Get time, run number and interaction rate from bunch crossing:
+    if (tc.fTimeBins[2] != 0.) {}
     const auto bc = bcs.iteratorAt(collision.bcId());
     ebye.fRunNumber = bc.runNumber();
     ebye.fTimeStamp = bc.timestamp();
     std::string stringRunNumber = std::to_string(ebye.fRunNumber);
-    const auto rlRunDurationPair = ccdb.service->getRunDuration(ebye.fRunNumber);
-    // ebye.fRunDuration = static_cast<double>((rlRunDurationPair.second - rlRunDurationPair.first) * 1e-3);
-    auto rlTime = static_cast<double>((bc.timestamp() - rlRunDurationPair.first) * 1e-3); // ms->s
+    // const auto rlRunDurationPair = ccdb.service->getRunDuration(ebye.fRunNumber);
+    if (!ev.fRunDurationMap.contains(ebye.fRunNumber)) {
+      ev.fRunDurationMap.try_emplace(ebye.fRunNumber, ccdb.service->getRunDuration(ebye.fRunNumber));
+    }
+    auto rlTime = static_cast<double>((bc.timestamp() - ev.fRunDurationMap.at(ebye.fRunNumber).first) * 1e-3); // ms->s
     auto rlInteractionRate = static_cast<float>(irFetcher.fetch(ccdb.service, ebye.fTimeStamp, ebye.fRunNumber, "ZNC hadronic"));
-    // LOGF(info, "time stamp: %d, interaction rate: %f", ebye.fTimeStamp, rlInteractionRate);
-    // LOGF(info, "ITS bad=%d, ITS limited=%d, missing=%d", static_cast<int>(collision.rct_bit(o2::aod::rctsel::kITSBad)), static_cast<int>(collision.rct_bit(o2::aod::rctsel::kITSLimAccMCRepr)), static_cast<int>(collision.rct_bit(o2::aod::rctsel::kCcdbObjectLoaded)));
 
     // Book phi histogram with this run number:
     if (!wt.fPhiByRunMap.contains(ebye.fRunNumber)) {
@@ -1467,7 +1469,7 @@ struct MultiparticleCumulants { // this name is used in lower-case format to nam
         pc.fParticleHistograms[eDCAZ][eRec][eBefore]->Fill(track.dcaZ());
 
         // Fill phi vs. time QA histogram before cut:
-        if (qa.fQASwitch) {
+        if (qa.fQASwitch && tc.fTimeBins[2] != 0.) {
           bool bITSLayers = (track.itsClusterMap() & qa.fPhiTimeITSLayersMask) == qa.fPhiTimeITSLayersMask;
           if (bITSLayers) {
             qa.fQAHistograms[eQAPhiTime][eBefore]->Fill(rlTime, track.phi());
@@ -1532,7 +1534,7 @@ struct MultiparticleCumulants { // this name is used in lower-case format to nam
           pc.fParticleHistograms[eDCAZ][eRec][eAfter]->Fill(track.dcaZ());
 
           // Fill phi vs. time QA histogram after cut:
-          if (qa.fQASwitch) {
+          if (qa.fQASwitch && tc.fTimeBins[2] != 0.) {
             bool bITSLayers = (track.itsClusterMap() & qa.fPhiTimeITSLayersMask) == qa.fPhiTimeITSLayersMask;
             if (bITSLayers) {
               qa.fQAHistograms[eQAPhiTime][eAfter]->Fill(rlTime, track.phi());

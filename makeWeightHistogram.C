@@ -23,11 +23,11 @@
 
 using namespace std;
 
-const char* fileDir = "test20260922_analysis"; // test20261030_make_weight_hist
+const char* fileDir = "test20261127_make_weight_hist"; // test20261030_make_weight_hist
 int runNumberMC[4] = {544886, 544868, 544122, 544116}; //544886, 544868, 544122, 544116
 int runNumberReal[8] = {544124, 544123, 544122, 544121, 544116, 544098, 544095, 544091};//544124, 544123, 544122, 544121, 544116, 544098, 544095, 544091
-int idMC = 58663;
-int idReal = 58664;
+int idMC = 58663; //""
+int idReal = 67572;
 
 TList* getHistogramList(TFile* file_weight, int id) {
 
@@ -35,12 +35,13 @@ TList* getHistogramList(TFile* file_weight, int id) {
     TDirectory* dir = dynamic_cast<TDirectory*>(file_weight->Get(dirName.Data()));
     if (!dir) {
         // printf(" Failed to open dir %s\n", dirName.Data());
-        dir = dynamic_cast<TDirectory*>(file_weight->Get("multiparticle-cumulants"));
+        dir = dynamic_cast<TDirectory*>(file_weight->Get("multiparticle-cumulants_TpcNclFalse"));
         if (!dir) {
+            dir = dynamic_cast<TDirectory*>(file_weight->Get("multiparticle-cumulants"));
             // printf(" Failed to open dir \"multiparticle-cumulants\"\n");
         }
         else {
-            printf(" Found \"multiparticle-cumulants\"\n");
+            printf(" Found \"multiparticle-cumulants_TpcNclFalse\"\n");
         }
     }
     else {
