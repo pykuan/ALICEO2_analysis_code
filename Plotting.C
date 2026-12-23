@@ -1546,20 +1546,20 @@ int Plotting(bool isNormalized = true, bool isCumulant = false)
 
     if (!bLocal) {
       plotTrending(resultData_trending);
-      PlotCutCheck(resultData_root_cutchecks, "Multiplicity", "Multiplicity", "EventHistograms", "_cent60-70", true);
-      PlotCutCheck(resultData_root_cutchecks, "Multiplicity", "Multiplicity", "EventHistograms", "_cent50-60", true);
-      PlotCutCheck(resultData_root_cutchecks, "Multiplicity", "Multiplicity", "EventHistograms", "_cent40-50", true);
-      PlotCutCheck(resultData_root_cutchecks, "Multiplicity", "Multiplicity", "EventHistograms", "_cent30-40", true);
-      PlotCutCheck(resultData_root_cutchecks, "Multiplicity", "Multiplicity", "EventHistograms", "_cent20-30", true);
-      PlotCutCheck(resultData_root_cutchecks, "Multiplicity", "Multiplicity", "EventHistograms", "_cent10-20", true);
-      PlotCutCheck(resultData_root_cutchecks, "Multiplicity", "Multiplicity", "EventHistograms", "_cent05-10", true);
-      PlotCutCheck(resultData_root_cutchecks, "Multiplicity", "Multiplicity", "EventHistograms", "_cent00-05", true);
-      PlotCutCheck(resultData_root_cutchecks, "Pt", "p_{T} [GeV]", "ParticleHistograms", "", true);
-      PlotCutCheck(resultData_root_cutchecks, "Eta", "#eta", "ParticleHistograms", "", false);
-      PlotCutCheck(resultData_root_cutchecks, "Phi", "#phi", "ParticleHistograms", "", false);
-      PlotCutCheck(resultData_root_cutchecks, "DCAXY", "DCA_{XY} [cm]", "ParticleHistograms", "", false);
-      PlotCutCheck(resultData_root_cutchecks, "DCAZ", "DCA_{Z} [cm]", "ParticleHistograms", "", false);
-      PlotCutCheck(resultData_root_cutchecks, "VertexZ", "Vertex Z [cm]", "EventHistograms", "", false);
+      // PlotCutCheck(resultData_root_cutchecks, "Multiplicity", "Multiplicity", "EventHistograms", "_cent60-70", true);
+      // PlotCutCheck(resultData_root_cutchecks, "Multiplicity", "Multiplicity", "EventHistograms", "_cent50-60", true);
+      // PlotCutCheck(resultData_root_cutchecks, "Multiplicity", "Multiplicity", "EventHistograms", "_cent40-50", true);
+      // PlotCutCheck(resultData_root_cutchecks, "Multiplicity", "Multiplicity", "EventHistograms", "_cent30-40", true);
+      // PlotCutCheck(resultData_root_cutchecks, "Multiplicity", "Multiplicity", "EventHistograms", "_cent20-30", true);
+      // PlotCutCheck(resultData_root_cutchecks, "Multiplicity", "Multiplicity", "EventHistograms", "_cent10-20", true);
+      // PlotCutCheck(resultData_root_cutchecks, "Multiplicity", "Multiplicity", "EventHistograms", "_cent05-10", true);
+      // PlotCutCheck(resultData_root_cutchecks, "Multiplicity", "Multiplicity", "EventHistograms", "_cent00-05", true);
+      // PlotCutCheck(resultData_root_cutchecks, "Pt", "p_{T} [GeV]", "ParticleHistograms", "", true);
+      // PlotCutCheck(resultData_root_cutchecks, "Eta", "#eta", "ParticleHistograms", "", false);
+      // PlotCutCheck(resultData_root_cutchecks, "Phi", "#phi", "ParticleHistograms", "", false);
+      // PlotCutCheck(resultData_root_cutchecks, "DCAXY", "DCA_{XY} [cm]", "ParticleHistograms", "", false);
+      // PlotCutCheck(resultData_root_cutchecks, "DCAZ", "DCA_{Z} [cm]", "ParticleHistograms", "", false);
+      // PlotCutCheck(resultData_root_cutchecks, "VertexZ", "Vertex Z [cm]", "EventHistograms", "", false);
 
       for (int const& i : runNumberMC) {
         plotPtWeights(resultData_root_weights, i);

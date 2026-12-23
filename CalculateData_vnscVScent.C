@@ -577,7 +577,7 @@ void CalculateData(const char* realMC_, const char* generateBarlowTestType) {
             runNumber = {544886, 544868, 544122, 544116};
         }
         else if (strcmp(generateBarlowTestType, "pt") == 0) {
-            runNumber = {};
+            runNumber = {544868, 544122};
         }
     }
     nRunNumber = runNumber.size();
@@ -632,7 +632,7 @@ int CalculateData_vnscVScent(bool isNormalized = true, bool isCumulant = false) 
     // apply systematic error and print total result
     CalculateData("realdata", "all");
     if (!bLocal) {
-        CalculateData("MCdata", "all");
+        CalculateData("MCdata", "pt");
     }
 
     return 0;

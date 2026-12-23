@@ -90,9 +90,9 @@ int CalculateData_kpcorrVSntrack() {
     for (int i = 0; i < nRun; i++) {
 
 
-        TFile* analysisFile = TFile::Open(Form("%sMCdata/%d/AnalysisResults.root", dataDir, runNumber[i]), "read"); // Form("%sMCdata/544886/AnalysisResults.root", dataDir)
+        TFile* analysisFile = TFile::Open(Form("%sMCdata/without_weight/%d/AnalysisResults.root", dataDir, runNumber[i]), "read"); // Form("%sMCdata/544886/AnalysisResults.root", dataDir)
 
-        TString dirName = Form("multiparticle-cumulants%s", id);
+        TString dirName = Form("multiparticle-cumulants_nonflow_ntrack1000%s", id);
 
         TDirectory* dir = dynamic_cast<TDirectory*>(analysisFile->Get(dirName.Data()));
 
